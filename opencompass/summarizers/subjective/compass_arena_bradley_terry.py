@@ -562,9 +562,12 @@ def compute_bootstrap_style_control(
         tol=tol,
     )
 
-    boot_idxs = np.random.randint(low=0,
-                                  high=matchups.shape[0],
-                                  size=(num_round, matchups.shape[0]))
+    # Seeded like compute_bootstrap_bt, so the same matches give the same
+    # confidence interval and ranking_ub on every run.
+    rng = np.random.default_rng(seed=0)
+    boot_idxs = rng.integers(low=0,
+                             high=matchups.shape[0],
+                             size=(num_round, matchups.shape[0]))
 
     with mp.Pool(num_cpu if num_cpu else os.cpu_count()) as pool:
         results = list(
